@@ -288,7 +288,7 @@ const LH=['','Bot sering salah langkah, cocok buat santai','Bot berpikir 2 langk
 function pickLv(){document.querySelectorAll('#lvs button').forEach(e=>e.classList.toggle('on',+e.dataset.l==lvl));$('lvh').textContent=LH[lvl]}
 $('lvs').onclick=e=>{const x=e.target.closest('button');if(x){lvl=+x.dataset.l;sfxTick();pickLv()}};
 function showStart(){const st=$('start');pickLv();st.hidden=false;void st.offsetWidth;st.classList.remove('off')}
-$('startBtn').onclick=()=>{actx();sfxTick();init();const st=$('start');st.classList.add('off');setTimeout(()=>{st.hidden=true},470)};
+$('startBtn').onclick=()=>{actx();bgPlay();sfxTick();init();const st=$('start');st.classList.add('off');setTimeout(()=>{st.hidden=true},470)};
 pickLv();
 const fromHub=!!location.hash;
 function goHub(m){if(EMB){PZ=0;clearInterval(PZT);awHide();toShell('idle',{live:false,msg:m||''});return}try{if(fromHub&&history.length>1)history.back()}catch(e){}setTimeout(()=>location.replace('menu.html#back'),700)}
@@ -304,7 +304,13 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 const SBU='yfppowaxezfhnwjngngq.supabase.co',SBK='sb_publishable_u-1HfQzpEpjYPykhYrra_w_nJEURE8P';
 let PZ=0,PZT=0,PZE=0,PZQ=null,AWT=0,AWE=0,BOTC='b',MYC='w',TKO=0,CAP={w:[],b:[]};
 const EMB=(()=>{try{return !!window.parent&&window.parent!==window}catch(e){return false}})();
-const toShell=(e,x)=>{try{parent.postMessage(Object.assign({pk:1,e},x||{}),'*')}catch(_){}};
+/* ---- musik catur (game2) ---- */
+const bgm=new Audio('audio/bgm/game2.mp3');bgm.loop=true;let bgOn=false;
+const bgApply=()=>{try{bgm.muted=(localStorage.getItem('pk_mus')==='0');const v=parseFloat(localStorage.getItem('vm'));bgm.volume=Math.min(1,(isNaN(v)?1:v)*.6)}catch(e){}};
+const bgPlay=()=>{bgOn=true;bgApply();if(!document.hidden&&!PZ)bgm.play().catch(()=>{})};
+const bgStop=()=>{bgOn=false;try{bgm.pause()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(bgOn&&!PZ)bgm.play().catch(()=>{})});
+const toShell=(e,x)=>{if(e=='idle'||e=='home')bgStop();try{parent.postMessage(Object.assign({pk:1,e},x||{}),'*')}catch(_){}};
 let OPA=null,MY='w',OPN='Lawan',FS=1,RO=0,ws=null,hbT=null,rc='',mref=1,joined=false,isHost=false,gotW=false;
 const myN=()=>PF&&PF.n?PF.n:'Pemain';
 const WN=t=>t==MYC?names()[1]:names()[0];
@@ -398,7 +404,7 @@ $('pb').querySelector('.av').onclick=()=>{ldOwn();pop(EX.map((e,k)=>[k,'<span cl
 const gm=()=>{try{return localStorage.getItem('pk_mus')!=='0'}catch(e){return true}};
 function tgUI(){const m=$('tgM'),s=$('tgS');m.textContent=gm()?'ON':'OFF';m.className=gm()?'':'off';s.textContent=snd?'ON':'OFF';s.className=snd?'':'off';$('bSn').textContent=snd?'🔊':'🔇'}
 $('bSet').onclick=()=>{tgUI();$('stp').hidden=false};$('stX').onclick=()=>{$('stp').hidden=true};$('stM').onclick=()=>{$('stp').hidden=true;if(EMB&&$('start').hidden)suspendGame();else goHub()};
-$('tgM').onclick=()=>{try{localStorage.setItem('pk_mus',gm()?'0':'1')}catch(e){}tgUI()};
+$('tgM').onclick=()=>{try{localStorage.setItem('pk_mus',gm()?'0':'1')}catch(e){}tgUI();if(bgOn)bgApply()};
 $('tgS').onclick=()=>{snd=!snd;try{localStorage.setItem('pk_sfx',snd?'1':'0')}catch(e){}tgUI();sfxTick()};
 $('bSn').onclick=()=>{snd=!snd;try{localStorage.setItem('pk_sfx',snd?'1':'0')}catch(e){}draw();tgUI()};
 if(location.hash=='#mp'){$('start').hidden=true;$('lob').hidden=false}
@@ -436,12 +442,12 @@ function suspendGame(){if(PZ||!EMB)return;PZ=1;sel=null;try{$('emx').style.displ
  const live=mode=='mp'&&!over;
  if(live){mpSend({s:30},'away');PZE=Date.now()+30000;clearInterval(PZT);PZT=setInterval(pzTick,500);pzTick()}
  toShell('home',{online:live})}
-function resumeGame(){const w=PZ;PZ=0;clearInterval(PZT);PZT=0;if(!w)return;
+function resumeGame(){const w=PZ;PZ=0;bgPlay();clearInterval(PZT);PZT=0;if(!w)return;
  if(mode=='mp'&&!over)mpSend({},'back');
  if(PZQ){const f=PZQ;PZQ=null;f()}draw()}
 if(EMB)addEventListener('message',e=>{const d=e.data;if(!d||d.pk!==1||e.source!==parent)return;
  if(d.c=='resume')resumeGame();
- else if(d.c=='quit'){awHide();if(mode=='mp'&&!over)mpSend({},'bye');try{ws&&ws.close()}catch(x){}}});
+ else if(d.c=='quit'){bgStop();awHide();if(mode=='mp'&&!over)mpSend({},'bye');try{ws&&ws.close()}catch(x){}}});
 
 init();
 </script></body></html>
