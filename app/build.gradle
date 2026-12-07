@@ -28,6 +28,12 @@ android {
     buildTypes {
         debug { signingConfig signingConfigs.debug }
     }
+    // Nama APK otomatis ikut versi, contoh: Pokeran-v11.apk
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "Pokeran-v${variant.versionName}.apk"
+        }
+    }
     buildFeatures { buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
