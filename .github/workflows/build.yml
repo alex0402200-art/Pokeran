@@ -17,7 +17,11 @@ jobs:
           gradle-version: 8.7
       - name: Build APK
         run: gradle assembleDebug --no-daemon
+      - name: Baca versi
+        id: ver
+        run: echo "v=$(grep -oP "versionName '\K[0-9.]+" app/build.gradle)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: Pokeran-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Pokeran-v${{ steps.ver.outputs.v }}
+          path: app/build/outputs/apk/debug/Pokeran-v${{ steps.ver.outputs.v }}.apk
+          
